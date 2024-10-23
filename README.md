@@ -6,4 +6,4 @@
 
 ## Dotaz
 ### Formulácia
-### Využitie
+Vyber užívateľov, ktorým sa nepáči žiadna hláška.
