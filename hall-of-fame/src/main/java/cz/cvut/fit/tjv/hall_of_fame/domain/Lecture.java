@@ -16,10 +16,10 @@ public class Lecture {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_lecture")
-    Long id;
-    Date date;
-    String subject;
+    private Long id;
+    private Date date;
+    private String subject;
 
     @OneToMany(mappedBy = "happenedOn", orphanRemoval = true, cascade = CascadeType.ALL)
-    List<Quote> quotes;
+    private List<Quote> quotes;
 }

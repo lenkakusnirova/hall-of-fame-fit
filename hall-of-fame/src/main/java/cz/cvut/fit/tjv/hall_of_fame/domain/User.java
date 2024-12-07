@@ -17,12 +17,12 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_user")
-    Long id;
+    private Long id;
     @Column(nullable = false, unique = true)
-    String username;
+    private String username;
 
     @OneToMany(mappedBy = "addedBy", orphanRemoval = true, cascade = CascadeType.ALL)
-    List<Quote> addedQuotes;
+    private List<Quote> addedQuotes;
 
     @ManyToMany
     @JoinTable(
@@ -30,5 +30,5 @@ public class User {
             joinColumns = @JoinColumn(name = "id_quote"),
             inverseJoinColumns = @JoinColumn(name = "id_user")
     )
-    Set<Quote> likedQuotes;
+    private Set<Quote> likedQuotes;
 }

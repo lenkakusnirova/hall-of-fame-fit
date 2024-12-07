@@ -16,17 +16,17 @@ public class Quote {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_quote")
-    Long id;
+    private Long id;
     @Column(nullable = false)
-    String content;
-    String author;
+    private String content;
+    private String author;
 
     @ManyToOne
-    User addedBy;
+    private User addedBy;
 
     @ManyToMany(mappedBy = "likedQuotes")
-    Set<User> likedBy;
+    private Set<User> likedBy;
 
     @ManyToOne
-    Lecture happenedOn;
+    private Lecture happenedOn;
 }
