@@ -1,4 +1,6 @@
 package cz.cvut.fit.tjv.hall_of_fame.service;
 
-public interface UserServiceInterface {
+import cz.cvut.fit.tjv.hall_of_fame.domain.User;
+
+public interface UserServiceInterface extends CrudServiceInterface<User, Long> {
 }

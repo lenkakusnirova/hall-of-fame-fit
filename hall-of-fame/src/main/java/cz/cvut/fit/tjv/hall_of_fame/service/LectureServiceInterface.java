@@ -1,4 +1,6 @@
 package cz.cvut.fit.tjv.hall_of_fame.service;
 
-public interface LectureServiceInterface {
+import cz.cvut.fit.tjv.hall_of_fame.domain.Lecture;
+
+public interface LectureServiceInterface extends CrudServiceInterface<Lecture, Long> {
 }

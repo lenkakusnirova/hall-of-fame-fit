@@ -1,4 +1,6 @@
 package cz.cvut.fit.tjv.hall_of_fame.service;
 
-public interface QuoteServiceInterface {
+import cz.cvut.fit.tjv.hall_of_fame.domain.Quote;
+
+public interface QuoteServiceInterface extends CrudServiceInterface<Quote, Long> {
 }
