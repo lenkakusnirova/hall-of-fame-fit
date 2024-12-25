@@ -4,8 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -34,6 +32,6 @@ public class Quote {
         likedBy.add(user);
     }
     public void removeLikedBy(User user) {
-        likedBy.remove(user);
+        if (! likedBy.remove(user)) { throw new IllegalArgumentException("User does not exist in liked by"); };
     }
 }
