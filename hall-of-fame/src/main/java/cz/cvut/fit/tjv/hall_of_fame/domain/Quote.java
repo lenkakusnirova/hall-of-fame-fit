@@ -29,4 +29,11 @@ public class Quote {
 
     @ManyToOne
     private Lecture happenedOn;
+
+    public void addLikedBy(User user) {
+        likedBy.add(user);
+    }
+    public void removeLikedBy(User user) {
+        likedBy.remove(user);
+    }
 }

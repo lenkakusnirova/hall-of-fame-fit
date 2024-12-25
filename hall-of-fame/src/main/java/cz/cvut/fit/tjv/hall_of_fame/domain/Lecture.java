@@ -22,4 +22,11 @@ public class Lecture {
 
     @OneToMany(mappedBy = "happenedOn", orphanRemoval = true, cascade = CascadeType.ALL)
     private List<Quote> quotes;
+
+    public void addQuote(Quote quote) {
+        quotes.add(quote);
+    }
+    public void removeQuote(Quote quote) {
+        quotes.remove(quote);
+    }
 }

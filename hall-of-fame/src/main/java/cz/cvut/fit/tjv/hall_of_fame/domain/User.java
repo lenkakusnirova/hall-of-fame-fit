@@ -31,4 +31,19 @@ public class User {
             inverseJoinColumns = @JoinColumn(name = "id_user")
     )
     private Set<Quote> likedQuotes;
+
+    public void addQuote(Quote quote) {
+        addedQuotes.add(quote);
+    }
+
+    public void removeQuote(Quote quote) {
+        addedQuotes.remove(quote);
+    }
+
+    public void addLikedQuote(Quote quote) {
+        likedQuotes.add(quote);
+    }
+    public void removeLikedQuote(Quote quote) {
+        likedQuotes.remove(quote);
+    }
 }
