@@ -8,6 +8,8 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class LectureService implements LectureServiceInterface {
@@ -30,7 +32,7 @@ public class LectureService implements LectureServiceInterface {
     }
 
     @Override
-    public Iterable<Lecture> findAll() {
+    public List<Lecture> findAll() {
         return lectureRepository.findAll();
     }
 

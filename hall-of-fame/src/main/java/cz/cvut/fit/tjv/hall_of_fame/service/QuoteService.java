@@ -8,6 +8,8 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class QuoteService implements QuoteServiceInterface {
@@ -30,7 +32,7 @@ public class QuoteService implements QuoteServiceInterface {
     }
 
     @Override
-    public Iterable<Quote> findAll() {
+    public List<Quote> findAll() {
         return quoteRepository.findAll();
     }
 

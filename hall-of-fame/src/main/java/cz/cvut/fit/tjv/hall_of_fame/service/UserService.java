@@ -32,7 +32,7 @@ public class UserService implements UserServiceInterface {
     }
 
     @Override
-    public Iterable<User> findAll() {
+    public List<User> findAll() {
         return userRepository.findAll();
     }
 
