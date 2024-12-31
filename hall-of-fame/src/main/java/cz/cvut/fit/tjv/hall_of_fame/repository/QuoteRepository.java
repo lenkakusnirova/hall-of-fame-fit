@@ -10,6 +10,4 @@ import java.util.List;
 
 @Repository
 public interface QuoteRepository extends JpaRepository<Quote, Long> {
-    @Query
-    List<Quote> findByUserOrderByLikedBy(User user);
 }

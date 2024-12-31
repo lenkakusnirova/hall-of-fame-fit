@@ -51,7 +51,10 @@ public class QuoteController {
 
     @PostMapping
     public QuoteDto createQuote(@RequestBody QuoteDto quoteDto) {
-        return quoteMapper.toDto(quoteService.create(quoteMapper.toEntity(quoteDto)));
+        Quote quote = quoteService.create(quoteMapper.toEntity(quoteDto));
+        userService.addQuote(quoteDto.getAddedById(), quote.getId());
+        lectureService.addQuote(quoteDto.getHappenedOnId(), quote.getId());
+        return quoteMapper.toDto(quote);
     }
 
     @PutMapping(path = "{id}")
@@ -64,6 +67,21 @@ public class QuoteController {
 
     @DeleteMapping(path = "{id}")
     public void deleteQuote(@PathVariable("id") Long id) {
+        Quote quote = quoteService.findById(id);
+        userService.removeQuote(quote.getAddedBy().getId(), quote.getId());
+        lectureService.removeQuote(quote.getHappenedOn().getId(), quote.getId());
         quoteService.delete(id);
+    }
+
+    @PutMapping(path = "{quoteId}/liked_by/{userId}")
+    public void like(@PathVariable("quoteId") Long quoteId, @PathVariable("userId") Long userId) {
+        quoteService.likeByUser(quoteId, userId);
+        userService.likeQuote(userId, quoteId);
+    }
+
+    @DeleteMapping(path = "{quoteId}/liked_by/{userId}")
+    public void unlike(@PathVariable("quoteId") Long quoteId, @PathVariable("userId") Long userId) {
+        quoteService.unlikeByUser(quoteId, userId);
+        userService.unlikeQuote(userId, quoteId);
     }
 }
