@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/lecture")
+@RequestMapping("/lectures")
 public class LectureController {
     private final UserServiceInterface userService;
     private final QuoteServiceInterface quoteService;

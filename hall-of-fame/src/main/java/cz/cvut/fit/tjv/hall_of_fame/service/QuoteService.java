@@ -23,6 +23,9 @@ public class QuoteService implements QuoteServiceInterface {
 
     @Override
     public Quote create(Quote quote) {
+        if (quote.getAddedBy() == null) {
+            throw new IllegalArgumentException("Quote has no addedBy");
+        }
         return quoteRepository.save(quote);
     }
 

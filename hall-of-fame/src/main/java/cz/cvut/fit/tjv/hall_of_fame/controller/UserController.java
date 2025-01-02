@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/users")
 public class UserController {
     private final UserServiceInterface userService;
     private final QuoteServiceInterface quoteService;
@@ -43,12 +43,12 @@ public class UserController {
         return userMapper.toDto(userService.findById(id));
     }
 
-    @GetMapping(path = "{id}/added_quotes")
+    @GetMapping(path = "{id}/added-quotes")
     public List<QuoteDto> getUserAddedQuotes(@PathVariable ("id") Long id) {
         return userService.findById(id).getAddedQuotes().stream().map(quoteMapper::toDto).toList();
     }
 
-    @GetMapping(path = "{id}/liked_quotes")
+    @GetMapping(path = "{id}/liked-quotes")
     public List<QuoteDto> getUserLikedQuotes(@PathVariable ("id") Long id) {
         return userService.findById(id).getLikedQuotes().stream().map(quoteMapper::toDto).toList();
     }

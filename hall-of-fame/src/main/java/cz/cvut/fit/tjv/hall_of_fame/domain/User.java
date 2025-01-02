@@ -32,15 +32,6 @@ public class User {
     )
     private Set<Quote> likedQuotes;
 
-    public void addQuote(Quote quote) {
-        if (addedQuotes.contains(quote)) { throw new IllegalArgumentException("Quote already exists in added quotes"); }
-        addedQuotes.add(quote);
-    }
-
-    public void removeQuote(Quote quote) {
-        if (! addedQuotes.remove(quote)) { throw new IllegalArgumentException("Quote does not exist in added quotes"); }
-    }
-
     public void addLikedQuote(Quote quote) {
         likedQuotes.add(quote);
     }

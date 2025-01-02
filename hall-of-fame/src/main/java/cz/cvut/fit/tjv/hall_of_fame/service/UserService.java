@@ -49,22 +49,6 @@ public class UserService implements UserServiceInterface {
     }
 
     @Override
-    public User addQuote(Long userId, Long quoteId) {
-        User user = userRepository.findById(userId).orElseThrow(()-> new IllegalArgumentException("User with id " + userId + " does not exist"));
-        Quote quote = quoteRepository.findById(quoteId).orElseThrow(()-> new IllegalArgumentException("Quote with id " + quoteId + " does not exist"));
-        user.addQuote(quote);
-        return userRepository.save(user);
-    }
-
-    @Override
-    public User removeQuote(Long userId, Long quoteId) {
-        User user = userRepository.findById(userId).orElseThrow(()-> new IllegalArgumentException("User with id " + userId + " does not exist"));
-        Quote quote = quoteRepository.findById(quoteId).orElseThrow(()-> new IllegalArgumentException("Quote with id " + quoteId + " does not exist"));
-        user.removeQuote(quote);
-        return userRepository.save(user);
-    }
-
-    @Override
     public User likeQuote(Long userId, Long quoteId) {
         User user = userRepository.findById(userId).orElseThrow(()-> new IllegalArgumentException("User with id " + userId + " does not exist"));
         Quote quote = quoteRepository.findById(quoteId).orElseThrow(()-> new IllegalArgumentException("Quote with id " + quoteId + " does not exist"));

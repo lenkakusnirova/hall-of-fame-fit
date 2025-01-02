@@ -9,7 +9,7 @@ import java.text.SimpleDateFormat;
 
 @Component
 public class LectureMapper implements MapperInterface<Lecture, LectureDto> {
-    private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM.yyyy");
+    private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
 
     @Override
     public LectureDto toDto(Lecture lecture) {
@@ -23,7 +23,7 @@ public class LectureMapper implements MapperInterface<Lecture, LectureDto> {
         try {
             lecture.setDate(dateFormat.parse(lectureDto.getDate()));
         } catch (ParseException e) {
-            lecture.setDate(null);
+            throw new IllegalArgumentException("Invalid date format");
         }
         lecture.setSubject(lectureDto.getSubject());
         return lecture;

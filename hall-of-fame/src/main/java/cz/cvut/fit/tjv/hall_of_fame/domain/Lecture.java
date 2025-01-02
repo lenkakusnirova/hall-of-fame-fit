@@ -17,17 +17,11 @@ public class Lecture {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_lecture")
     private Long id;
+    @Column(nullable = false)
     private Date date;
+    @Column(nullable = false)
     private String subject;
 
     @OneToMany(mappedBy = "happenedOn", orphanRemoval = true, cascade = CascadeType.ALL)
     private List<Quote> quotes;
-
-    public void addQuote(Quote quote) {
-        if (quotes.contains(quote)) { throw new IllegalArgumentException("Quote already exists in this lecture"); }
-        quotes.add(quote);
-    }
-    public void removeQuote(Quote quote) {
-        if (! quotes.remove(quote)) { throw new IllegalArgumentException("Quote does not exist in this lecture"); }
-    }
 }

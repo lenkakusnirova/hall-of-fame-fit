@@ -17,12 +17,19 @@ public class QuoteMapper implements MapperInterface<Quote, QuoteDto> {
 
     @Override
     public QuoteDto toDto(Quote quote) {
+        Long happenedOnId;
+        if (quote.getHappenedOn() == null) {
+            happenedOnId = null;
+        }
+        else {
+            happenedOnId = quote.getHappenedOn().getId();
+        }
         return new QuoteDto(
                 quote.getId(),
                 quote.getContent(),
                 quote.getAuthor(),
                 quote.getAddedBy().getId(),
-                quote.getHappenedOn().getId());
+                happenedOnId);
     }
 
     @Override
@@ -31,8 +38,11 @@ public class QuoteMapper implements MapperInterface<Quote, QuoteDto> {
         quote.setId(quoteDto.getId());
         quote.setContent(quoteDto.getContent());
         quote.setAuthor(quoteDto.getAuthor());
-        quote.setAddedBy(userService.findById(quoteDto.getAddedById()));
-        quote.setHappenedOn(lectureService.findById(quoteDto.getHappenedOnId()));
+        if (quoteDto.getAddedById() != null) {
+            quote.setAddedBy(userService.findById(quoteDto.getAddedById()));
+        }
+        if (quoteDto.getHappenedOnId() != null)
+            quote.setHappenedOn(lectureService.findById(quoteDto.getHappenedOnId()));
         return quote;
     }
 }

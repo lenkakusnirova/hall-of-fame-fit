@@ -14,11 +14,9 @@ import java.util.List;
 @Transactional
 public class LectureService implements LectureServiceInterface {
     private final LectureRepository lectureRepository;
-    private final QuoteRepository quoteRepository;
 
-    public LectureService(LectureRepository lectureRepository, QuoteRepository quoteRepository) {
+    public LectureService(LectureRepository lectureRepository) {
         this.lectureRepository = lectureRepository;
-        this.quoteRepository = quoteRepository;
     }
 
     @Override
@@ -44,23 +42,7 @@ public class LectureService implements LectureServiceInterface {
 
     @Override
     public void delete(Long id) {
-        if (lectureRepository.existsById(id)) { throw new IllegalArgumentException("Lecture with id " + id + " does not exist"); }
+        if (! lectureRepository.existsById(id)) { throw new IllegalArgumentException("Lecture with id " + id + " does not exist"); }
         lectureRepository.deleteById(id);
-    }
-
-    @Override
-    public Lecture addQuote(Long lectureId, Long quoteId) {
-        Lecture lecture = lectureRepository.findById(lectureId).orElseThrow(()->new IllegalArgumentException("Lecture with id " + lectureId + " does not exist"));
-        Quote quote = quoteRepository.findById(quoteId).orElseThrow(()->new IllegalArgumentException("Quote with id " + quoteId + " does not exist"));
-        lecture.addQuote(quote);
-        return lectureRepository.save(lecture);
-    }
-
-    @Override
-    public Lecture removeQuote(Long lectureId, Long quoteId) {
-        Lecture lecture = lectureRepository.findById(lectureId).orElseThrow(()->new IllegalArgumentException("Lecture with id " + lectureId + " does not exist"));
-        Quote quote = quoteRepository.findById(quoteId).orElseThrow(()->new IllegalArgumentException("Quote with id " + quoteId + " does not exist"));
-        lecture.removeQuote(quote);
-        return lectureRepository.save(lecture);
     }
 }
