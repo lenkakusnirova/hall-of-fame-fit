@@ -3,7 +3,6 @@ package cz.cvut.fit.tjv.hall_of_fame.service;
 import cz.cvut.fit.tjv.hall_of_fame.domain.Lecture;
 import cz.cvut.fit.tjv.hall_of_fame.domain.Quote;
 import cz.cvut.fit.tjv.hall_of_fame.repository.LectureRepository;
-import cz.cvut.fit.tjv.hall_of_fame.repository.QuoteRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;

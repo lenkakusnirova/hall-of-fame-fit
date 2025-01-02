@@ -9,6 +9,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @Transactional
@@ -23,6 +24,9 @@ public class UserService implements UserServiceInterface {
 
     @Override
     public User create(User user) {
+        if (userRepository.findByUsername(user.getUsername()) != null) {
+            throw new IllegalArgumentException("User with username " + user.getUsername() + " already exists");
+        }
         return userRepository.save(user);
     }
 
@@ -39,6 +43,8 @@ public class UserService implements UserServiceInterface {
     @Override
     public User update(User user) {
         if (! userRepository.existsById(user.getId())) { throw new IllegalArgumentException("User with id " + user.getId() + " does not exist"); }
+        User checkName = userRepository.findByUsername(user.getUsername());
+        if (checkName != null && !Objects.equals(checkName.getId(), user.getId())) {throw new IllegalArgumentException("User with username " + user.getUsername() + " already exists");}
         return userRepository.save(user);
     }
 
