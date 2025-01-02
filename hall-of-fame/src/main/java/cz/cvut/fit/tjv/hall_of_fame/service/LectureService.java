@@ -43,6 +43,10 @@ public class LectureService implements LectureServiceInterface {
     @Override
     public void delete(Long id) {
         if (! lectureRepository.existsById(id)) { throw new IllegalArgumentException("Lecture with id " + id + " does not exist"); }
+        List<Quote> quotes = lectureRepository.findById(id).get().getQuotes();
+        for (Quote quote : quotes) {
+            quote.setHappenedOn(null);
+        }
         lectureRepository.deleteById(id);
     }
 }

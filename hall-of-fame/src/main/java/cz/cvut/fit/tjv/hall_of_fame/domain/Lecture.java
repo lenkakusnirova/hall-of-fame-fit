@@ -22,6 +22,6 @@ public class Lecture {
     @Column(nullable = false)
     private String subject;
 
-    @OneToMany(mappedBy = "happenedOn", orphanRemoval = true, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "happenedOn"/*, orphanRemoval = true, cascade = CascadeType.ALL*/)
     private List<Quote> quotes;
 }
