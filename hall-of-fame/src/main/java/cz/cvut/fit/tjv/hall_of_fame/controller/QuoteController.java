@@ -67,7 +67,7 @@ public class QuoteController {
         quoteService.delete(id);
     }
 
-    @PutMapping(path = "{quoteId}/liked-by/{userId}")
+    @PostMapping(path = "{quoteId}/liked-by/{userId}")
     public void like(@PathVariable("quoteId") Long quoteId, @PathVariable("userId") Long userId) {
         quoteService.likeByUser(quoteId, userId);
         userService.likeQuote(userId, quoteId);
