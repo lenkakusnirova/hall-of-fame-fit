@@ -39,7 +39,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(value = {Exception.class})
     protected ResponseEntity<Object> handleException(RuntimeException ex, WebRequest request) {
-        String body = "You did something wrong";
-        return handleExceptionInternal(ex, body, new HttpHeaders(), HttpStatus.I_AM_A_TEAPOT, request);
+        String body = "Something's wrong on our side :(";
+        return handleExceptionInternal(ex, body, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
     }
 }
