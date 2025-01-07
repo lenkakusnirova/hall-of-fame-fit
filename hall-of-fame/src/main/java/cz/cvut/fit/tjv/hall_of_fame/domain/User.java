@@ -29,8 +29,8 @@ public class User {
     @ManyToMany
     @JoinTable(
             name = "user_quote_likes",
-            joinColumns = @JoinColumn(name = "id_quote"),
-            inverseJoinColumns = @JoinColumn(name = "id_user")
+            joinColumns = @JoinColumn(name = "id_user"),
+            inverseJoinColumns = @JoinColumn(name = "id_quote")
     )
     private Set<Quote> likedQuotes;
 

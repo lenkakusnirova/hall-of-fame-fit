@@ -66,4 +66,9 @@ public class QuoteService implements QuoteServiceInterface {
         quote.removeLikedBy(user);
         return quoteRepository.save(quote);
     }
+
+    @Override
+    public List<Quote> finaAllOrderByLikes() {
+        return quoteRepository.findAllOrderByLikes();
+    }
 }

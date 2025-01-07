@@ -78,4 +78,9 @@ public class QuoteController {
         quoteService.unlikeByUser(quoteId, userId);
         userService.unlikeQuote(userId, quoteId);
     }
+
+    @GetMapping(path = "order-by-likes")
+    public List<QuoteDto> getQuotesOrderByLikes() {
+        return quoteService.finaAllOrderByLikes().stream().map(quoteMapper::toDto).toList();
+    }
 }
