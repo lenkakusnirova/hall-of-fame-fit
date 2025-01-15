@@ -5,5 +5,7 @@
 ![database schema](db_schema.png)
 
 ## Dotaz
-### Formulácia
 Zoraď všetky hlášky podľa počtu likeov.
+
+## Dokumentácia
+http://localhost:8080/swagger-ui/index.html
