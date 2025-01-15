@@ -20,6 +20,7 @@ public class LectureService implements LectureServiceInterface {
 
     @Override
     public Lecture create(Lecture lecture) {
+        lecture.setId(null);
         return lectureRepository.save(lecture);
     }
 

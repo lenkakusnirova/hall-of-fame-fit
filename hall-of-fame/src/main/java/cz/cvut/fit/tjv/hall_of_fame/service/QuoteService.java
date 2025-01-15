@@ -26,6 +26,7 @@ public class QuoteService implements QuoteServiceInterface {
         if (quote.getAddedBy() == null) {
             throw new IllegalArgumentException("Quote has no addedBy");
         }
+        quote.setId(null);
         return quoteRepository.save(quote);
     }
 

@@ -1,5 +1,6 @@
 package cz.cvut.fit.tjv.hall_of_fame.domain;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -20,6 +21,7 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_user")
     private Long id;
+
     @Column(nullable = false, unique = true)
     private String username;
 

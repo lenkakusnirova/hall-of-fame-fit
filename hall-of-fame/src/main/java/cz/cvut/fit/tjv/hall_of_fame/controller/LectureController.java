@@ -10,6 +10,8 @@ import cz.cvut.fit.tjv.hall_of_fame.domain.User;
 import cz.cvut.fit.tjv.hall_of_fame.service.LectureServiceInterface;
 import cz.cvut.fit.tjv.hall_of_fame.service.QuoteServiceInterface;
 import cz.cvut.fit.tjv.hall_of_fame.service.UserServiceInterface;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -48,6 +50,11 @@ public class LectureController {
         return lectureService.findById(id).getQuotes().stream().map(quoteMapper::toDto).toList();
     }
 
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Success"),
+            @ApiResponse(responseCode = "400", description = "Bad Request"),
+            @ApiResponse(responseCode = "422", description = "Supplied entity was not found")
+    })
     @PostMapping
     public LectureDto createLecture(@RequestBody LectureDto lectureDto) {
         return lectureMapper.toDto(lectureService.create(lectureMapper.toEntity(lectureDto)));

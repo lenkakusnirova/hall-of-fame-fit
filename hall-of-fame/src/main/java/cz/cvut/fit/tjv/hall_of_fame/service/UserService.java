@@ -27,6 +27,7 @@ public class UserService implements UserServiceInterface {
         if (userRepository.findByUsername(user.getUsername()) != null) {
             throw new IllegalArgumentException("User with username " + user.getUsername() + " already exists");
         }
+        user.setId(null);
         return userRepository.save(user);
     }
 

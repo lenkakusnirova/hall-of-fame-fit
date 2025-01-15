@@ -10,6 +10,9 @@ import cz.cvut.fit.tjv.hall_of_fame.domain.User;
 import cz.cvut.fit.tjv.hall_of_fame.service.LectureServiceInterface;
 import cz.cvut.fit.tjv.hall_of_fame.service.QuoteServiceInterface;
 import cz.cvut.fit.tjv.hall_of_fame.service.UserServiceInterface;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -48,6 +51,11 @@ public class QuoteController {
         return quoteService.findById(id).getLikedBy().stream().map(userMapper::toDto).toList();
     }
 
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Success"),
+            @ApiResponse(responseCode = "400", description = "Bad Request"),
+            @ApiResponse(responseCode = "422", description = "Supplied entity was not found")
+    })
     @PostMapping
     public QuoteDto createQuote(@RequestBody QuoteDto quoteDto) {
         Quote quote = quoteService.create(quoteMapper.toEntity(quoteDto));
@@ -67,18 +75,21 @@ public class QuoteController {
         quoteService.delete(id);
     }
 
+    @Operation(summary = "Likes a quote by user")
     @PostMapping(path = "{quoteId}/liked-by/{userId}")
     public void like(@PathVariable("quoteId") Long quoteId, @PathVariable("userId") Long userId) {
         quoteService.likeByUser(quoteId, userId);
         userService.likeQuote(userId, quoteId);
     }
 
+    @Operation(summary = "Unlikes a quote by user")
     @DeleteMapping(path = "{quoteId}/liked-by/{userId}")
     public void unlike(@PathVariable("quoteId") Long quoteId, @PathVariable("userId") Long userId) {
         quoteService.unlikeByUser(quoteId, userId);
         userService.unlikeQuote(userId, quoteId);
     }
 
+    @Operation(summary = "Gets all quotes ordered by likes in descending order")
     @GetMapping(path = "order-by-likes")
     public List<QuoteDto> getQuotesOrderByLikes() {
         return quoteService.finaAllOrderByLikes().stream().map(quoteMapper::toDto).toList();
