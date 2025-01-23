@@ -1,6 +1,5 @@
 package cz.cvut.fit.tjv.hall_of_fame.domain;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
