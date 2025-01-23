@@ -1,50 +1,50 @@
 import cmd
 import requests
 import json
-# from rich.console import Console
-# from rich.json import JSON
-# from rich.table import Table
 from prettytable import PrettyTable
 
-# console = Console()
+def display_users_table(json):
+    if not json:
+        print("There are no users :(")
+        return
+    table = PrettyTable(["id_user", "username"])
+    table.align = "l"
+    for user in json:
+        table.add_row([user['id'], user['username']])
+    print(table)
 
-# def display_table(data):
-#     dictionary = json.loads(value[0])
-#     headers = []
-#     values = []
-#     for key in dictionary:
-#         head = key
-#         value = ""
-#         if type(dictionary[key]) == type({}):
-#             for key2 in dictionary[key]:
-#                 head += "/" + key2
-#                 value = dictionary[key][key2]
-#                 headers.append(head)
-#                 values.append(value)
+def display_quotes_table(json):
+    if not json:
+        print("There are no quotes :(")
+        return
+    table = PrettyTable(["id_quote", "quote", "author"])
+    table.align = "l"
+    for quote in json:
+        id = quote['id']
+        content = quote['content']
+        author = quote['author'] if quote['author'] is not None else '-'
+        table.add_row([id, content, author])
+    print(table)
 
-#         else:
-#             value = dictionary[key]
-#             headers.append(head)
-#             values.append(value)
+def display_user(json):
+    print(f"ID: {json['id']}")
+    print(f"Username: {json['username']}")
 
-#     print(headers)
-#     print(values)
-#     myTable = PrettyTable(headers)
+def display_user_details(user_json, added_q_json, liked_q_json):
+    display_user(user_json)
+    print(f"\nAdded quotes:")
+    display_quotes_table(added_q_json)
+    print(f"\nLiked quotes:")
+    display_quotes_table(liked_q_json)
 
-#     myTable.add_row(values)
-#     print(myTable)
+def display_quote(json):
+    print(f"ID: {json['id']}")
+    print(f"Quote: {json['content']}")
+    print(f"Author: {json['author']}")
 
-    # table = Table(title="Server Data")
-    # table.add_column("Key", style="cyan", no_wrap=True)
-    # table.add_column("Value", style="magenta")
-
-    # for key, value in data.items():
-    #     table.add_row(key, str(value))
-
-    # console.print(table)
 
 class InteractiveClient(cmd.Cmd):
-    intro = "Welcome to the Hall of Fame FIT interactive client. Type 'help' or '?' to list commands.\n"
+    intro = "Welcome to the Hall of Fame FIT interactive client.\nType 'help' or '?' to list commands.\n"
     prompt = "(client) "
 
     def __init__(self, server_url):
@@ -58,6 +58,9 @@ class InteractiveClient(cmd.Cmd):
             self.prompt = f"({self.current_user['username']}) "
         else:
             self.prompt = "(client) "
+
+    # -------------------------------------------------------------------------------------------------------------------------------------------
+    # USER
 
     def do_switch_user(self, arg):
         """Switch to a different user: switch_user <user_id>"""
@@ -77,7 +80,7 @@ class InteractiveClient(cmd.Cmd):
             print(f"Failed to connect to the server: {e}")
 
     def do_create_user(self, arg):
-        """Create a new user"""
+        """Create a new user: create_user"""
         username = input("Enter a username: ").strip()
         if not username:
             print("Error: Username cannot be empty.")
@@ -88,56 +91,56 @@ class InteractiveClient(cmd.Cmd):
             })
             if response.ok:
                 print("User created successfully!")
-                print(f"Server response: {response.json()}")
+                display_user(response.json())
             else:
                 print(f"Error from server: {response.status_code} - {response.text}")
         except Exception as e:
             print(f"Failed to connect to the server: {e}")
 
-    def do_add_quote(self, arg):
-        """Add a quote to Hall of Fame FIT"""
+    def do_delete_user(self, arg):
+        """Delete current user's account: delete_user"""
         if not self.current_user:
-            print("Error: Switch to a user context before adding a quote.")
+            print("Error: You need to first switch to a user context.")
             return
-        user = self.current_user
-        
-        content = input("Enter your legendary quote: ").strip()
-        if not content:
-            print("Error: Quote cannot be empty.")
+        user_id = self.current_user['id']
+        username = self.current_user['username']
+
+        confirmation = input(f"Are you sure you want to delete user {username} with ID {user_id}? Type 'yes' to confirm:\n").strip().lower()
+        if confirmation != "yes":
+            print("Action canceled. User not deleted.")
             return
 
-        author = input("Enter author (optional): ").strip()
-        lecture = int(input("Enter lecture ID (optional): ").strip())
-        # if lecture and not lecture.isdigit:
-        #     print("Error: Please provide a valid ID (numeric)")
         try:
-            response = requests.post(f"{self.server_url}/quotes", json = {
-                "content": content,
-                "author": author,
-                "addedById": user,
-                "happenedOnId": lecture
-            })
+            response = requests.delete(f"{self.server_url}/users/{user_id}")
             if response.ok:
-                print("Quote added succeddfully!")
-                print(f"Server response: {response.json()}")
+                print("User account deleted successfully!")
+                self.current_user = None
+                self.update_prompt()
             else:
                 print(f"Error from server: {response.status_code} - {response.text}")
         except Exception as e:
-            print(f"Failed to connect to the server: {e}")
-        
+            print(f"Failed to connect to the server: {e}")        
 
     def do_get_user(self, arg):
-        """Get user by id: get_user <user_id>"""
+        """Display user details: get_user <user_id>"""
         if not arg.strip().isdigit():
             print("Error: Please provide a valid user ID (numeric).")
             return
         user_id = int(arg.strip())
         try:
             response = requests.get(f"{self.server_url}/users/{user_id}")
-            if response.ok:
-                print(json.dumps(response.json(), indent=4, sort_keys=True))
-            else:
+            if not response.ok:
                 print(f"Error from server: {response.status_code} - {response.text}")
+            user_json = response.json()
+            response = requests.get(f"{self.server_url}/users/{user_id}/added-quotes")
+            if not response.ok:
+                print(f"Error from server: {response.status_code} - {response.text}")
+            added_q_json = response.json()
+            response = requests.get(f"{self.server_url}/users/{user_id}/liked-quotes")
+            if not response.ok:
+                print(f"Error from server: {response.status_code} - {response.text}")
+            liked_q_json = response.json()
+            display_user_details(user_json, added_q_json, liked_q_json)
         except Exception as e:
             print(f"Failed to connect to the server: {e}")
     
@@ -146,23 +149,127 @@ class InteractiveClient(cmd.Cmd):
         try:
             response = requests.get(f"{self.server_url}/users")
             if response.ok:
-                # print(json.dumps(response.json(), indent=4, sort_keys=True))
                 json = response.json()
-                for u in json:
-                    print(u)
-                    # for key in u:
-                    #     print(f"{key}: {u[key]}")
+                display_users_table(json)
             else:
                 print(f"Error from server: {response.status_code} - {response.text}")
         except Exception as e:
             print(f"Failed to connect to the server: {e}")
 
+    # -------------------------------------------------------------------------------------------------------------------------------------------
+    # QUOTE
+
+    def do_get_quote(self, arg):
+        """Display quote details: get_quote <quote_id>"""
+        if not arg.strip().isdigit():
+            print("Error: Please provide a valid quote ID (numeric).")
+            return
+        quote_id = int(arg.strip())
+        try:
+            response = requests.get(f"{self.server_url}/quotes/{quote_id}")
+            if response.ok:
+                display_quote(response.json())
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+
+    def do_get_all_quotes(self, arg):
+        """List all quotes. Optionally order by likes: get_all_quotes [-l | --likes]"""
+        args = arg.strip().split()
+        order_by_likes = False
+        if "-l" in args or "--likes" in args:
+            order_by_likes = True
+        url = f"{self.server_url}/quotes"
+        if order_by_likes:
+            url += "/order-by-likes"
+        try:
+            response = requests.get(url)
+            if response.ok:
+                display_quotes_table(response.json())
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+    def do_get_added_quotes(self, arg):
+        """List all quotes added by current user: get_added_quotes"""
+        if not self.current_user:
+            print("Error: You need to first switch to a user context.")
+            return
+        user_id = self.current_user['id']
+        username = self.current_user['username']
+        try:
+            response = requests.get(f"{self.server_url}/users/{user_id}/added-quotes")
+            if response.ok:
+                print(f"Quotes added by {username}:")
+                display_quotes_table(response.json())
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+    def do_get_liked_quotes(self, arg):
+        """List all quotes liked by current user: get_liked_quotes"""
+        if not self.current_user:
+            print("Error: You need to first switch to a user context.")
+            return
+        user_id = self.current_user['id']
+        username = self.current_user['username']
+        try:
+            response = requests.get(f"{self.server_url}/users/{user_id}/liked-quotes")
+            if response.ok:
+                print(f"Quotes liked by {username}")
+                display_quotes_table(response.json())
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+    
+    def do_add_quote(self, arg):
+        """Add a quote to Hall of Fame FIT: add_quote"""
+        if not self.current_user:
+            print("Error: You need to first switch to a user context.")
+            return
+        user_id = self.current_user['id']
+        
+        content = input("Enter your legendary quote: ").strip()
+        if not content:
+            print("Error: Quote cannot be empty.")
+            return
+        author = input("Enter author (optional): ").strip()
+        if not author:
+            author = None
+        lecture_id = input("Enter lecture ID (optional): ").strip()
+        if lecture_id and not lecture_id.isdigit():
+            print("Error: Please provide a valid lecture ID (numeric).")
+            return
+
+        try:
+            response = requests.post(f"{self.server_url}/quotes", json = {
+                "content": content,
+                "author": author,
+                "addedById": user_id,
+                "happenedOnId": lecture_id
+            })
+            if response.ok:
+                print("Quote added succeddfully!")
+                display_quote(response.json())
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+
+    # -------------------------------------------------------------------------------------------------------------------------------------------
+
     def do_exit(self, arg):
-        """Exit the user context or exit the client"""
+        """Exit the user context or exit the client: exit"""
         if self.current_user:
             self.current_user = None
             self.update_prompt()
-            print("Switched to no user context") #todo weird text
+            print("Switched to no user context.")
         else:
             print("Exiting client. Goodbye!")
             return True
