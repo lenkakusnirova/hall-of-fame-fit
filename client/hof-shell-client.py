@@ -1,6 +1,5 @@
 import cmd
 import requests
-import json
 from prettytable import PrettyTable
 
 def display_users_table(json):
@@ -299,7 +298,7 @@ class InteractiveClient(cmd.Cmd):
         try:
             response = requests.get(f"{self.server_url}/users/{user_id}/liked-quotes")
             if response.ok:
-                print(f"Quotes liked by {username}")
+                print(f"Quotes liked by {username}:")
                 display_quotes_table(response.json())
             else:
                 print(f"Error from server: {response.status_code} - {response.text}")
