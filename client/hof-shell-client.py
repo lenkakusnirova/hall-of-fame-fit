@@ -68,6 +68,11 @@ def display_lecture(json):
     print(f"Subject: {json['subject']}")
     print(f"Date: {json['date']}")
 
+def display_lecture_details(lecture_json, quotes_json):
+    display_lecture(lecture_json)
+    print(f"\nQuotes from this lecture:")
+    display_quotes_table(quotes_json)
+
 
 class InteractiveClient(cmd.Cmd):
     intro = "Welcome to the Hall of Fame FIT interactive client.\nType 'help' or '?' to list commands.\n"
@@ -176,6 +181,30 @@ class InteractiveClient(cmd.Cmd):
             response = requests.get(f"{self.server_url}/users")
             if response.ok:
                 display_users_table(response.json())
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+    def do_update_user(self, arg):
+        """Update current user: update_user"""
+        if not self.current_user:
+            print("Error: You need to first switch to a user context.")
+            return
+        user_id = self.current_user['id']
+        username = input("Enter new username (empty for no changes): ").strip()
+        if not username:
+            print("No changes were made.")
+            return
+        try:
+            response = requests.put(f"{self.server_url}/users/{user_id}", json={
+                "username": username
+            })
+            if response.ok:
+                print("User updated successfully!")
+                display_user(response.json())
+                self.current_user = response.json()
+                self.update_prompt()
             else:
                 print(f"Error from server: {response.status_code} - {response.text}")
         except Exception as e:
@@ -304,7 +333,7 @@ class InteractiveClient(cmd.Cmd):
                 "happenedOnId": lecture_id
             })
             if response.ok:
-                print("Quote added succeddfully!")
+                print("Quote added successfully!")
                 display_quote(response.json())
             else:
                 print(f"Error from server: {response.status_code} - {response.text}")
@@ -377,6 +406,54 @@ class InteractiveClient(cmd.Cmd):
         except Exception as e:
             print(f"Failed to connect to the server: {e}")
 
+    def do_update_quote(self, arg):
+        """Update quote with given ID: update_quote <quote_id>"""
+        if not arg.strip().isdigit():
+            print("Error: Please provide a valid quote ID (numeric).")
+            return
+        quote_id = int(arg.strip())
+
+        try:
+            response = requests.get(f"{self.server_url}/quotes/{quote_id}")
+            if not response.ok:
+                print(f"Error from server: {response.status_code} - {response.text}")
+                return
+            old_quote_json = response.json()
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+        
+        content = input("Enter updated quote (empty for no changes): ").strip()
+        if not content:
+            content = old_quote_json['content']
+        author = input("Enter updated author (empty for no changes, 'None' for no author): ").strip()
+        if not author:
+            author = old_quote_json['author']
+        if author == 'None':
+            author = None
+        lecture_id = input("Enter updated lecture ID (empty for no changes, 'None' for no lecture): ").strip()
+        if not lecture_id:
+            lecture_id = old_quote_json['happenedOnId']
+        if lecture_id == 'None':
+            lecture_id = None
+        elif lecture_id and not lecture_id.isdigit():
+            print("Error: Please provide a valid lecture ID (numeric).")
+            return
+
+        try:
+            response = requests.put(f"{self.server_url}/quotes/{quote_id}", json = {
+                "content": content,
+                "author": author,
+                "addedById": old_quote_json['addedById'],
+                "happenedOnId": lecture_id
+            })
+            if response.ok:
+                print("Quote updated successfully!")
+                display_quote(response.json())
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
 
     # -------------------------------------------------------------------------------------------------------------------------------------------
     # LECTURE
@@ -389,6 +466,28 @@ class InteractiveClient(cmd.Cmd):
                 display_lectures_table(response.json())
             else:
                 print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+    def do_get_lecture(self, arg):
+        """Display lecture details: get_lectures <lecture_id>"""
+        if not arg.strip().isdigit():
+            print("Error: Please provide a valid lecture ID (numeric).")
+            return
+        lecture_id = int(arg.strip())
+
+        try:
+            response = requests.get(f"{self.server_url}/lectures/{lecture_id}")
+            if not response.ok:
+                print(f"Error from server: {response.status_code} - {response.text}")
+            lecture_json = response.json()
+
+            response = requests.get(f"{self.server_url}/lectures/{lecture_id}/quotes")
+            if not response.ok:
+                print(f"Error from server: {response.status_code} - {response.text}")
+            quotes_json = response.json()
+
+            display_lecture_details(lecture_json, quotes_json)
         except Exception as e:
             print(f"Failed to connect to the server: {e}")
 
@@ -414,7 +513,7 @@ class InteractiveClient(cmd.Cmd):
 
 
     def do_delete_lecture(self, arg):
-        """Delete lecture with given ID: delete_lecture <id>"""
+        """Delete lecture with given ID: delete_lecture <lecture_id>"""
         if not arg.strip().isdigit():
             print("Error: Please provide a valid lecture ID (numeric).")
             return
@@ -429,6 +528,40 @@ class InteractiveClient(cmd.Cmd):
             response = requests.delete(f"{self.server_url}/lectures/{lecture_id}")
             if response.ok:
                 print("Lecture deleted successfully!")
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+    def do_update_lecture(self, arg):
+        """Update lecture with given ID: update_lecture <lecture_id>"""
+        if not arg.strip().isdigit():
+            print("Error: Please provide a valid lecture ID (numeric).")
+            return
+        lecture_id = int(arg.strip())
+
+        try:
+            response = requests.get(f"{self.server_url}/lectures/{lecture_id}")
+            if not response.ok:
+                print(f"Error from server: {response.status_code} - {response.text}")
+            old_lecture_json = response.json()
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+        subject = input("Enter updated subject (empty for no changes): ").strip()
+        if not subject:
+            subject = old_lecture_json['subject']
+        date = input("Enter date (dd-MM-yyyy) (empty for no changes): ")
+        if not date:
+            date = old_lecture_json['date']
+        try:
+            response = requests.put(f"{self.server_url}/lectures/{lecture_id}", json={
+                "subject": subject,
+                "date": date
+            })
+            if response.ok:
+                print("Lecture updated successfully!")
+                display_lecture(response.json())
             else:
                 print(f"Error from server: {response.status_code} - {response.text}")
         except Exception as e:
