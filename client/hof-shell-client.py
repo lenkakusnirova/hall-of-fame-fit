@@ -5,7 +5,7 @@ from prettytable import PrettyTable
 
 def display_users_table(json):
     if not json:
-        print("There are no users :(")
+        print("There are no users")
         return
     table = PrettyTable(["id_user", "username"])
     table.align = "l"
@@ -15,7 +15,7 @@ def display_users_table(json):
 
 def display_quotes_table(json):
     if not json:
-        print("There are no quotes :(")
+        print("There are no quotes")
         return
     table = PrettyTable(["id_quote", "quote", "author"])
     table.align = "l"
@@ -40,7 +40,33 @@ def display_user_details(user_json, added_q_json, liked_q_json):
 def display_quote(json):
     print(f"ID: {json['id']}")
     print(f"Quote: {json['content']}")
-    print(f"Author: {json['author']}")
+    author = json['author'] if json['author'] is not None else '-'
+    print(f"Author: {author}")
+
+def display_quote_details(quote_json, added_by_json, liked_by_json, happened_on_json):
+    display_quote(quote_json)
+    if happened_on_json:
+        print(f"Happened on lecture: {happened_on_json['subject']} (ID: {happened_on_json['id']})")
+    else:
+        print(f"Happened on lecture: -")
+    print(f"Added by user: {added_by_json['username']} (ID: {added_by_json['id']})")
+    print(f"\nLiked by users:")
+    display_users_table(liked_by_json)
+
+def display_lectures_table(json):
+    if not json:
+        print("There are no lecures")
+        return
+    table = PrettyTable(["id_lecture", "subject", "date"])
+    table.align = "l"
+    for lecture in json:
+        table.add_row([lecture['id'], lecture['subject'], lecture['date']])
+    print(table)
+
+def display_lecture(json):
+    print(f"ID: {json['id']}")
+    print(f"Subject: {json['subject']}")
+    print(f"Date: {json['date']}")
 
 
 class InteractiveClient(cmd.Cmd):
@@ -105,7 +131,7 @@ class InteractiveClient(cmd.Cmd):
         user_id = self.current_user['id']
         username = self.current_user['username']
 
-        confirmation = input(f"Are you sure you want to delete user {username} with ID {user_id}? Type 'yes' to confirm:\n").strip().lower()
+        confirmation = input(f"Are you sure you want to delete user {username} with ID {user_id} and all their added quotes?\nType 'yes' to confirm: ").strip().lower()
         if confirmation != "yes":
             print("Action canceled. User not deleted.")
             return
@@ -149,8 +175,7 @@ class InteractiveClient(cmd.Cmd):
         try:
             response = requests.get(f"{self.server_url}/users")
             if response.ok:
-                json = response.json()
-                display_users_table(json)
+                display_users_table(response.json())
             else:
                 print(f"Error from server: {response.status_code} - {response.text}")
         except Exception as e:
@@ -167,10 +192,35 @@ class InteractiveClient(cmd.Cmd):
         quote_id = int(arg.strip())
         try:
             response = requests.get(f"{self.server_url}/quotes/{quote_id}")
-            if response.ok:
-                display_quote(response.json())
-            else:
+            if not response.ok:
                 print(f"Error from server: {response.status_code} - {response.text}")
+                return
+            quote_json = response.json()
+
+            added_by_id = quote_json['addedById']
+            response = requests.get(f"{self.server_url}/users/{added_by_id}")
+            if not response.ok:
+                print(f"Error from server: {response.status_code} - {response.text}")
+                return
+            added_by_json = response.json()
+
+            response = requests.get(f"{self.server_url}/quotes/{quote_id}/liked-by")
+            if not response.ok:
+                print(f"Error from server: {response.status_code} - {response.text}")
+                return
+            liked_by_json = response.json()
+
+            happened_on_id = quote_json['happenedOnId']
+            if happened_on_id:
+                response = requests.get(f"{self.server_url}/lectures/{happened_on_id}")
+                if not response.ok:
+                    print(f"Error from server: {response.status_code} - {response.text}")
+                    return
+                happened_on_json = response.json()
+            else:
+                happened_on_json = None
+
+            display_quote_details(quote_json, added_by_json, liked_by_json, happened_on_json)
         except Exception as e:
             print(f"Failed to connect to the server: {e}")
 
@@ -227,8 +277,8 @@ class InteractiveClient(cmd.Cmd):
         except Exception as e:
             print(f"Failed to connect to the server: {e}")
     
-    def do_add_quote(self, arg):
-        """Add a quote to Hall of Fame FIT: add_quote"""
+    def do_create_quote(self, arg):
+        """Add a quote to Hall of Fame FIT: create_quote"""
         if not self.current_user:
             print("Error: You need to first switch to a user context.")
             return
@@ -261,6 +311,128 @@ class InteractiveClient(cmd.Cmd):
         except Exception as e:
             print(f"Failed to connect to the server: {e}")
 
+    def do_delete_quote(self, arg):
+        """Delete quote with given ID: delete_quote <quote_id>"""
+
+        if not arg.strip().isdigit():
+            print("Error: Please provide a valid quote ID (numeric).")
+            return
+        quote_id = int(arg.strip())
+
+        confirmation = input(f"Are you sure you want to delete quote with ID {quote_id}?\nType 'yes' to confirm: ").strip().lower()
+        if confirmation != "yes":
+            print("Action canceled. User not deleted.")
+            return
+
+        try:
+            response = requests.delete(f"{self.server_url}/quotes/{quote_id}")
+            if response.ok:
+                print("Quote deleted successfully!")
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+    def do_like(self, arg):
+        """Like a quote with given ID: like <quote_id>"""
+
+        if not arg.strip().isdigit():
+            print("Error: Please provide a valid quote ID (numeric).")
+            return
+        quote_id = int(arg.strip())
+
+        if not self.current_user:
+            print("Error: You need to first switch to a user context.")
+            return
+        user_id = self.current_user['id']
+
+        try:
+            response = requests.post(f"{self.server_url}/quotes/{quote_id}/liked-by/{user_id}")
+            if response.ok:
+                print("Quote liked successfully!")
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+    def do_unlike(self, arg):
+        """Unlike a quote with given ID: unlike <quote_id>"""
+
+        if not arg.strip().isdigit():
+            print("Error: Please provide a valid quote ID (numeric).")
+            return
+        quote_id = int(arg.strip())
+
+        if not self.current_user:
+            print("Error: You need to first switch to a user context.")
+            return
+        user_id = self.current_user['id']
+
+        try:
+            response = requests.delete(f"{self.server_url}/quotes/{quote_id}/liked-by/{user_id}")
+            if response.ok:
+                print("Quote unliked successfully!")
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+
+    # -------------------------------------------------------------------------------------------------------------------------------------------
+    # LECTURE
+
+    def do_get_all_lectures(self, arg):
+        """List all lectures: get_all_lectures"""
+        try:
+            response = requests.get(f"{self.server_url}/lectures")
+            if response.ok:
+                display_lectures_table(response.json())
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+    def do_create_lecture(self, arg):
+        """Create a new lecture: create_lecture"""
+        subject = input("Enter subject: ").strip()
+        if not subject:
+            print("Error: Subject cannot be empty.")
+            return
+        date = input("Enter date (dd-MM-yyyy): ")
+        try:
+            response = requests.post(f"{self.server_url}/lectures", json={
+                "subject": subject,
+                "date": date
+            })
+            if response.ok:
+                print("Lecture created successfully!")
+                display_lecture(response.json())
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
+
+
+    def do_delete_lecture(self, arg):
+        """Delete lecture with given ID: delete_lecture <id>"""
+        if not arg.strip().isdigit():
+            print("Error: Please provide a valid lecture ID (numeric).")
+            return
+        lecture_id = int(arg.strip())
+
+        confirmation = input(f"Are you sure you want to delete lecture with ID {lecture_id}?\nType 'yes' to confirm: ").strip().lower()
+        if confirmation != "yes":
+            print("Action canceled. User not deleted.")
+            return
+
+        try:
+            response = requests.delete(f"{self.server_url}/lectures/{lecture_id}")
+            if response.ok:
+                print("Lecture deleted successfully!")
+            else:
+                print(f"Error from server: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"Failed to connect to the server: {e}")
 
     # -------------------------------------------------------------------------------------------------------------------------------------------
 
