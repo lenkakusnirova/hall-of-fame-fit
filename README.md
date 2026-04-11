@@ -26,8 +26,29 @@ Swagger UI is available at: http://localhost:8080/swagger-ui/index.html
 ## Running the Application
 ### 1. Requirements
 - Java 17+
-- PostgreSQL (running locally)
+- Docker
 - Python 3 (for client)
+
 ### 2. Database Setup
+Run PostgreSQL using Docker:
+```
+docker run --name postgres-db \
+  -e POSTGRES_USER=user \
+  -e POSTGRES_PASSWORD=1234 \
+  -e POSTGRES_DB=db \
+  -p 5434:5432 \
+  -d postgres
+```
+
 ### 3. Run Backend
+In terminal:
+```
+cd backend
+./gradlew bootRun
+```
+
 ### 4. Run Client
+In terminal:
+```
+python3 client/hof-shell-client.py
+```
